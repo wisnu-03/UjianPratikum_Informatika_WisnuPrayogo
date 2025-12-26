@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="card shadow">
+    <div class="card-header bg-warning text-dark">
+        Edit Kategori
+    </div>
+    <div class="card-body">
+        <form action="{{ url_for('edit_kategori', id=kategori.id_kategori) }}" method="POST">
+            <div class="mb-3">
+                <label>Nama Kategori</label>
+                <input type="text" name="nama_kategori"
+                       value="{{ kategori.nama_kategori }}"
+                       class="form-control" required>
+            </div>
+
+            <div class="mb-3">
+                <label>Keterangan</label>
+                <input type="text" name="keterangan"
+                       value="{{ kategori.keterangan }}"
+                       class="form-control" required>
+            </div>
+
+            <button class="btn btn-warning">Update</button>
+            <a href="{{ url_for('kategori') }}" class="btn btn-secondary">Kembali</a>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

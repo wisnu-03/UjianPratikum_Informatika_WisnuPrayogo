@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% block title %}Data Parkir{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3>Data Kendaraan</h3>
+</div>
+
+<div class="card mb-4 shadow-sm border-0">
+    <div class="card-body p-4">
+        <h5 class="card-title mb-4"><i class="fa-solid fa-circle-plus text-primary me-2"></i>Catat Masuk</h5>
+        <form method="POST" class="row g-3">
+            <div class="col-md-5">
+                <input type="text" name="plat" class="form-control" placeholder="Nomor Plat (Contoh: B 1234 CD)" required>
+            </div>
+            <div class="col-md-5">
+                <select name="id_kategori" class="form-select form-control" required>
+                    <option value="" selected disabled>Pilih Kategori</option>
+                    {% for k in kategori %}
+                        <option value="{{ k.id_kategori }}">{{ k.nama_kategori }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fa-solid fa-save me-1"></i> Simpan
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0 align-middle">
+            <thead class="bg-light">
+                <tr>
+                    <th class="ps-4 py-3">No</th>
+                    <th>Plat Nomor</th>
+                    <th>Kategori</th>
+                    <th>Waktu Masuk</th>
+                    <th>Waktu Keluar</th>
+                    <th>Biaya</th>
+                    <th>Status</th>
+                    <th class="text-end pe-4">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in data %}
+                <tr>
+                    <td class="ps-4">{{ loop.index }}</td>
+                    <td class="fw-bold">{{ row.plat_nomor }}</td>
+                    <td><span class="badge bg-secondary rounded-pill">{{ row.nama_kategori }}</span></td>
+                    <td>{{ row.waktu_masuk }}</td>
+                    <td>{{ row.waktu_keluar or '-' }}</td>
+                    <td class="text-success fw-bold">{{ "Rp " ~ "{:,.0f}".format(row.biaya) if row.biaya else '-' }}</td>
+                    <td>
+                        {% if row.waktu_keluar %}
+                            <span class="badge bg-light text-dark border">Selesai</span>
+                        {% else %}
+                            <span class="badge bg-primary">Parkir</span>
+                        {% endif %}
+                    </td>
+                    
+                    <td class="text-end pe-4" style="white-space: nowrap;">
+                        
+                        {% if not row.waktu_keluar %}
+                            <a href="{{ url_for('parkir_keluar', id_parkir=row.id_parkir) }}" 
+                               class="btn btn-success btn-sm me-1 shadow-sm" 
+                               onclick="return confirm('Kendaaraan Keluar?')"
+                               title="Proses Keluar">
+                               <i class="fa-solid fa-sign-out-alt"></i>
+                            </a>
+
+                            <a href="{{ url_for('edit_parkir', id_parkir=row.id_parkir) }}" 
+                               class="btn btn-warning btn-sm text-white me-1 shadow-sm"
+                               title="Edit Data">
+                               <i class="fa-solid fa-pen-to-square"></i>
+                            </a>
+                        {% endif %}
+
+                        {% if session.role == 'admin' %}
+                            <a href="{{ url_for('delete_parkir', id_parkir=row.id_parkir) }}" 
+                               class="btn btn-danger btn-sm shadow-sm" 
+                               onclick="return confirm('Hapus data?')"
+                               title="Hapus Data">
+                               <i class="fa-solid fa-trash"></i>
+                            </a>
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% else %}
+                <tr>
+                    <td colspan="8" class="text-center py-5 text-muted">
+                        <i class="fa-solid fa-box-open fa-3x mb-3"></i><br>
+                        Belum ada data parkir hari ini.
+                    </td>
+                </tr>
+                {% endfor %} 
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
